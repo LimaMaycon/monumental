@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Monumental do Brasil</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0d0a08;
+            --card-bg: #16120f;
+            --text-primary: #fafaf9;
+            --text-secondary: #a8a29e;
+            --accent: #c57e3a;
+            --accent-hover: #e2a66a;
+            --border-color: rgba(197, 126, 58, 0.12);
+            --modal-bg: rgba(10, 8, 7, 0.92);
+            --glass: rgba(255, 255, 255, 0.03);
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .login-box {
+            background: var(--card-bg);
+            padding: 3rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .login-box h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+        .login-box p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 4px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(197, 126, 58, 0.05);
+        }
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+        }
+        .btn-danger {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #dashboard {
+            display: none;
+            flex: 1;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 3rem;
+            line-height: 1.1;
+        }
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.02);
+            color: var(--text-primary);
+        }
+        .nav-link.active {
+            background: rgba(197, 126, 58, 0.1);
+            color: var(--accent);
+            border-left: 3px solid var(--accent);
+        }
+        .logout-btn {
+            margin-top: auto;
+            color: var(--danger) !important;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem 4rem;
+            overflow-y: auto;
+            background: var(--bg-color);
+        }
+        
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+        .header-actions h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- PRODUCTS TABLE --- */
+        .table-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background: rgba(0,0,0,0.2);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            font-size: 0.95rem;
+        }
+        .item-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* --- FORMS AND MODALS --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-header h2 {
+            font-family: 'Outfit', sans-serif;
+            color: var(--accent);
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* --- RESPONSIVIDADE (MOBILE & TABLET) --- */
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 220px;
+                padding: 1.5rem;
+            }
+            .main-content {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #dashboard {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 1rem 1.5rem;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                height: auto;
+            }
+            .sidebar-brand {
+                margin-bottom: 0;
+            }
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: var(--card-bg);
+                border-bottom: 1px solid var(--border-color);
+                padding: 1rem;
+                z-index: 100;
+            }
+            .nav-menu.show {
+                display: flex;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .logout-btn {
+                margin-top: 1rem;
+            }
+            .main-content {
+                padding: 1rem;
+            }
+            .header-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .header-actions h1 {
+                font-size: 1.5rem;
+            }
+            .table-container {
+                overflow-x: auto;
+            }
+            th, td {
+                padding: 0.8rem;
+                font-size: 0.85rem;
+                white-space: nowrap;
+            }
+            .modal-content {
+                padding: 1.5rem;
+                width: 95%;
+            }
+            .login-box {
+                padding: 2rem;
+                width: 90%;
+            }
+            .login-box h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Gestão Monumental</h2>
+            <p>Insira a senha para acessar o painel</p>
+            <div class="form-group">
+                <input type="password" id="password" class="form-control" placeholder="Senha..." onkeypress="if(event.key === 'Enter') login()">
+            </div>
+            <button class="btn" onclick="login()">Entrar</button>
+            <p id="login-error" style="color: var(--danger); margin-top: 1rem; display: none;">Senha incorreta.</p>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-brand">Monumental<br><span style="color:var(--text-primary); font-size:1rem;">Dashboard</span></div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="ri-menu-line"></i></button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a class="nav-link active" onclick="switchTab('produtos')"><i class="ri-box-3-line"></i> Produtos</a></li>
+                <li><a class="nav-link" onclick="switchTab('configuracoes')"><i class="ri-settings-4-line"></i> Configuração do Site</a></li>
+                <li><a class="nav-link logout-btn" onclick="logout()"><i class="ri-logout-box-r-line"></i> Sair</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            
+            <!-- PRODUTOS -->
+            <section id="view-produtos" class="view-section active">
+                <div class="header-actions">
+                    <h1>Catálogo de Produtos</h1>
+                    <button class="btn" onclick="openProductModal()"><i class="ri-add-line"></i> Novo Produto</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Imagem</th>
+                                <th>Título</th>
+                                <th>Categoria</th>
+                                <th style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Gerado dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CONFIGURAÇÕES -->
+            <section id="view-configuracoes" class="view-section">
+                <div class="header-actions">
+                    <h1>Configurações do Site</h1>
+                    <button class="btn" onclick="saveSiteConfig()"><i class="ri-save-line"></i> Salvar Alterações</button>
+                </div>
+                
+                <div style="display: grid; gap: 1.5rem; max-width: 800px;">
+                    <div class="form-group">
+                        <label>Título Principal</label>
+                        <input type="text" id="conf-title" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Subtítulo</label>
+                        <input type="text" id="conf-subtitle" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Texto: Quem Somos</label>
+                        <textarea id="conf-quem-somos" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Texto: Especificações</label>
+                        <textarea id="conf-especificacoes" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Texto: Arquitetos</label>
+                        <textarea id="conf-arquitetos" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Texto: Logística</label>
+                        <textarea id="conf-logistica" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Texto: Conte-conosco</label>
+                        <textarea id="conf-conte" class="form-control"></textarea>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL PRODUTO -->
+    <div class="modal" id="productFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalFormTitle">Novo Produto</h2>
+                <i class="ri-close-line" style="font-size: 1.5rem; cursor: pointer;" onclick="closeProductModal()"></i>
+            </div>
+            
+            <input type="hidden" id="prod-id">
+            
+            <div class="form-group">
+                <label>Título do Produto</label>
+                <input type="text" id="prod-title" class="form-control" placeholder="Ex: Forro em Madeira">
+            </div>
+            <div class="form-group">
+                <label>Categoria</label>
+                <input type="text" id="prod-category" class="form-control" placeholder="Ex: Forro, Pisos, Deck...">
+            </div>
+            <div class="form-group">
+                <label>Imagem (Upload de Arquivo)</label>
+                <input type="file" id="prod-image-file" class="form-control" accept="image/*" style="padding: 0.5rem; background: rgba(0,0,0,0.2);">
+                <small style="color: var(--text-secondary); display:block; margin-top:0.5rem;" id="prod-image-hint">Envie uma nova imagem ou deixe vazio para manter a atual.</small>
+                <input type="hidden" id="prod-image-url">
+            </div>
+            <div class="form-group">
+                <label>Descrição Completa</label>
+                <textarea id="prod-description" class="form-control" placeholder="Descreva os detalhes e madeiras..."></textarea>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeProductModal()" style="width: auto;">Cancelar</button>
+                <button class="btn" onclick="saveProduct()" style="width: auto;">Salvar Produto</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MOBILE MENU LOGIC ---
+        function toggleMobileMenu() {
+            document.getElementById('navMenu').classList.toggle('show');
+        }
+
+        // --- LOGIN LOGIC ---
+        function login() {
+            const pwd = document.getElementById('password').value;
+            if (pwd === 'admin123' || pwd === 'monumental2026') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex';
+                loadData();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('password').value = '';
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(`view-${tabId}`).classList.add('active');
+        }
+
+        // --- DATA MANAGEMENT ---
+        let products = [];
+        let config = {};
+
+        const defaultLibraryItems = [
+            {
+                id: 1,
+                title: "Forro em Madeira Maciça",
+                category: "Forro",
+                image: "https://media.discordapp.net/attachments/1482393880706945085/1488301507894841344/teto.png?ex=69cc484a&is=69caf6ca&hm=fc3b4daca9914ee9de4765e383dd16db8cd0116032f65c03981b2a730757fa60&=&format=webp&quality=lossless",
+                description: "Lambri em madeira maciça com secagem em estufa (12% umidade). Acabamento em Verniz PU fosco Sayerlack. Disponível em Freijó, Cumaru, Peroba Mica, Tauary e Curupixá."
+            },
+            {
+                id: 2,
+                title: "Deck em Madeira Maciça",
+                category: "Deck",
+                image: "https://media.discordapp.net/attachments/1482393880706945085/1488301504430473226/deck.png?ex=69cc4849&is=69caf6c9&hm=213122c76418de16e607911770f3232c271ee57150f8b34f8162a616e0738979&=&format=webp&quality=lossless",
+                description: "Alta resistência a UV e umidade, com acabamento em óleo náutico de alta performance. Madeiras selecionadas: Cumaru e Garapeira. Em conformidade com normas IPT – Brasil." 
+            },
+            {
+                id: 3,
+                title: "Pisos em Madeira Maciça",
+                category: "Pisos",
+                image: "https://media.discordapp.net/attachments/1482393880706945085/1488301505709609092/piso.png?ex=69cc484a&is=69caf6ca&hm=65cd00929e2fb3e34aeb0139c17fab304446a63cd30157b474c01d3c1674e5ed&=&format=webp&quality=lossless",
+                description: "Opções polidas sem verniz para obras novas ou prontas com verniz UV. Variedade nobre: Cumaru, Peroba Mica, Tauary e Carvalho Europeu Branco."
+            },
+            {
+                id: 4,
+                title: "Portas Monumentais",
+                category: "Design",
+                image: "https://media.discordapp.net/attachments/1482393880706945085/1488301507488125209/Screenshot_1.png?ex=69cc484a&is=69caf6ca&hm=53cd49cb79c817d0fd3740c82fd963db11a8d552e615a2f54ad0c6e88d7ef220&=&format=webp&quality=lossless",
+                description: "Portas sob medida com estrutura metálica interna anti-empenamento. Pivôs em aço inox reforçado e escadas personalizadas conforme a identidade do projeto."
+            },
+            {
+                id: 5,
+                title: "Revestimentos Ripados",
+                category: "Revestimentos",
+                image: "https://media.discordapp.net/attachments/1482393880706945085/1488301506397601982/Screendwdwdwdshot_2.png?ex=69cc484a&is=69caf6ca&hm=4752d55332d911aeb2b211dbe8049a7a2035f36fa93da8ebd48d1cda0e0249cc&=&format=webp&quality=lossless",
+                description: "Painéis ripados com precisão milimétrica. Medidas padrão ou customizadas. Opções em Cumaru, Freijó, Tauary e Peroba Mica."
+            },
+            {
+                id: 6,
+                title: "Áreas de Piscina",
+                category: "Deck",
+                image: "https://media.discordapp.net/attachments/1482393880706945085/1488301505219006606/piscina.png?ex=69cc484a&is=69caf6ca&hm=748177e3adbaeda082c7b34016e5eecaed44d517d7e616d56fb11488755a42d3&=&format=webp&quality=lossless",
+                description: "Soluções completas para áreas molhadas. Resistência extrema e conforto térmico para ambientes externos de luxo."
+            }
+        ];
+
+        const defaultSiteConfig = {
+            title: "Monumental do Brasil",
+            subtitle: "Soluções de Luxo em Madeiras de Manejo Florestal",
+            quemSomos: "Empresa especializada em madeiras de manejo florestal...",
+            especificacoes: "Trabalhamos exclusivamente com madeira legalizada...",
+            arquitetos: "Entendemos a linguagem do design...",
+            logistica: "Prazos e logística estimados...",
+            conteConosco: "A união perfeita entre estética e técnica..."
+        };
+
+        async function loadData() {
+            try {
+                // Load Products from API
+                const prodResponse = await fetch('/api/products');
+                if (prodResponse.ok) {
+                    products = await prodResponse.json();
+                    renderProductsTable();
+                } else {
+                    console.error('Failed to load products');
+                }
+
+                // Load Config from API
+                const configResponse = await fetch('/api/config');
+                if (configResponse.ok) {
+                    config = await configResponse.json();
+                    document.getElementById('conf-title').value = config.title || '';
+                    document.getElementById('conf-subtitle').value = config.subtitle || '';
+                    document.getElementById('conf-quem-somos').value = config.quemSomos || '';
+                    document.getElementById('conf-especificacoes').value = config.especificacoes || '';
+                    document.getElementById('conf-arquitetos').value = config.arquitetos || '';
+                    document.getElementById('conf-logistica').value = config.logistica || '';
+                    document.getElementById('conf-conte').value = config.conteConosco || '';
+                }
+            } catch (error) {
+                console.error("Erro de conexão com a API:", error);
+                alert("Não foi possível conectar ao servidor. Verifique se o backend está rodando em http://localhost:3000");
+            }
+        }
+
+        // --- PRODUCTS CRUD ---
+        function renderProductsTable() {
+            const tbody = document.getElementById('products-table-body');
+            tbody.innerHTML = '';
+            
+            products.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><img src="${p.image}" class="item-img" onerror="this.src='https://placehold.co/50x50/333/666?text=Erro'"></td>
+                    <td style="font-weight: 500;">${p.title}</td>
+                    <td><span style="color: var(--accent); font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">${p.category}</span></td>
+                    <td style="text-align: right;">
+                        <div class="actions-cell" style="justify-content: flex-end;">
+                            <button class="btn btn-outline" style="padding: 0.4rem; width: auto;" onclick="editProduct(${p.id})" title="Editar"><i class="ri-edit-line"></i></button>
+                            <button class="btn btn-danger" style="padding: 0.4rem; width: auto;" onclick="deleteProduct(${p.id})" title="Excluir"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openProductModal(isEdit = false) {
+            document.getElementById('modalFormTitle').textContent = isEdit ? 'Editar Produto' : 'Novo Produto';
+            if (!isEdit) {
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-title').value = '';
+                document.getElementById('prod-category').value = '';
+                document.getElementById('prod-image-file').value = '';
+                document.getElementById('prod-image-url').value = '';
+                document.getElementById('prod-description').value = '';
+                document.getElementById('prod-image-hint').textContent = "Envie uma imagem para o novo produto.";
+            } else {
+                document.getElementById('prod-image-hint').textContent = "Deixe vazio se não quiser alterar a imagem salva.";
+            }
+            document.getElementById('productFormModal').classList.add('active');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productFormModal').classList.remove('active');
+        }
+
+        function editProduct(id) {
+            const p = products.find(x => x.id === id);
+            if (p) {
+                document.getElementById('prod-id').value = p.id;
+                document.getElementById('prod-title').value = p.title;
+                document.getElementById('prod-category').value = p.category;
+                document.getElementById('prod-image-file').value = '';
+                document.getElementById('prod-image-url').value = p.image || '';
+                document.getElementById('prod-description').value = p.description;
+                openProductModal(true);
+            }
+        }
+
+        async function deleteProduct(id) {
+            if(confirm('Tem certeza que deseja excluir este produto?')) {
+                try {
+                    const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        products = products.filter(x => x.id !== id);
+                        renderProductsTable();
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert("Erro ao excluir.");
+                }
+            }
+        }
+
+        async function saveProduct() {
+            const id = document.getElementById('prod-id').value;
+            const title = document.getElementById('prod-title').value;
+            const category = document.getElementById('prod-category').value;
+            const description = document.getElementById('prod-description').value;
+            const fileInput = document.getElementById('prod-image-file');
+            const file = fileInput.files[0];
+            const oldUrl = document.getElementById('prod-image-url').value;
+
+            if (!title) {
+                alert('Preencha o título do produto.');
+                return;
+            }
+
+            if (!file && !oldUrl) {
+                alert('Anexe uma imagem para o produto.');
+                return;
+            }
+
+            const formData = new FormData();
+            if (id) formData.append('id', id);
+            formData.append('title', title);
+            formData.append('category', category);
+            formData.append('description', description);
+            if (oldUrl) formData.append('imageUrl', oldUrl);
+            if (file) formData.append('imageFile', file); // Multer irá receber isso
+
+            const btn = document.querySelector('#productFormModal .btn:nth-child(2)');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="ri-loader-4-line ri-spin"></i> Salvando...`;
+
+            try {
+                const res = await fetch('/api/products', {
+                    method: 'POST', // Usamos POST no backend para Create/Update
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const savedProduct = await res.json();
+                    
+                    if (id) {
+                        const index = products.findIndex(x => x.id == savedProduct.id);
+                        if(index !== -1) products[index] = savedProduct;
+                    } else {
+                        products.push(savedProduct);
+                    }
+
+                    renderProductsTable();
+                    closeProductModal();
+                } else {
+                    alert("Erro ao salvar produto no servidor.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Erro de conexão com a API.");
+            } finally {
+                btn.innerHTML = originalText;
+            }
+        }
+
+        // --- CONFIG MANAGER ---
+        async function saveSiteConfig() {
+            const newConfig = {
+                title: document.getElementById('conf-title').value,
+                subtitle: document.getElementById('conf-subtitle').value,
+                quemSomos: document.getElementById('conf-quem-somos').value,
+                especificacoes: document.getElementById('conf-especificacoes').value,
+                arquitetos: document.getElementById('conf-arquitetos').value,
+                logistica: document.getElementById('conf-logistica').value,
+                conteConosco: document.getElementById('conf-conte').value
+            };
+            
+            const btn = document.querySelector('#view-configuracoes .btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Salvando...';
+
+            try {
+                const res = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newConfig)
+                });
+                
+                if (res.ok) {
+                    config = newConfig;
+                    btn.innerHTML = '<i class="ri-check-line"></i> Salvo com Sucesso';
+                    btn.style.background = '#10b981';
+                } else {
+                    alert("Erro ao salvar opções.");
+                    btn.innerHTML = originalText;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Erro de conexão com API.");
+                btn.innerHTML = originalText;
+            }
+        }
+    </script>
+</body>
+</html>
